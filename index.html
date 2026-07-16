@@ -1,0 +1,218 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>譜読み練習</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  background:#faf9f7;color:#141414;
+  font:14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;
+  display:flex;flex-direction:column;align-items:center;
+  padding:12px;gap:10px;overflow:hidden;touch-action:manipulation;
+}
+#bar{display:flex;gap:8px;justify-content:center;width:100%;max-width:560px;flex:none}
+.seg{display:flex;border:1px solid #d8d5cf;border-radius:9px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;color:#8a8781;padding:8px 16px;font:inherit;cursor:pointer}
+.seg button.on{background:#141414;color:#fff}
+select{
+  border:1px solid #d8d5cf;border-radius:9px;background:#fff;color:#141414;
+  padding:8px 10px;font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;text-align:center
+}
+#stage{flex:1;min-height:0;width:100%;max-width:560px;display:flex;align-items:center;justify-content:center}
+#staff{width:100%;height:100%}
+#kb{position:relative;width:100%;max-width:560px;height:26vh;min-height:110px;max-height:170px;flex:none;user-select:none}
+#kb div{position:absolute;top:0;cursor:pointer}
+.w{bottom:0;background:#fff;border:1px solid #d8d5cf;border-radius:0 0 7px 7px}
+.b{height:62%;background:#232323;border-radius:0 0 5px 5px;z-index:2}
+.w.ok{background:#d9f2e0}
+.b.ok{background:#2f8f52}
+.w.ng{background:#fbe0dd}
+.b.ng{background:#b8483c}
+</style>
+
+<div id="bar">
+  <div class="seg" id="inst">
+    <button data-i="C">C</button>
+    <button data-i="Bb" class="on">B♭</button>
+  </div>
+  <select id="key"></select>
+</div>
+
+<div id="stage">
+  <svg id="staff" viewBox="0 0 260 206" preserveAspectRatio="xMidYMid meet"
+       fill="none" stroke="#141414" stroke-linecap="round" stroke-linejoin="round">
+    <g id="lines" stroke-width="1.1"></g>
+    <!-- G clef: Wikimedia Commons "GClef.svg" (public domain), 15.186 x 40.768 glyph units.
+         scale 2.0675 = 12px per staff space (glyph is 7.024 spaces tall);
+         translate puts the spiral eye (7.44, 25.14) on the G4 line at y=130. -->
+    <path id="clef" fill="#141414" stroke="none" transform="translate(16,78.02) scale(2.0675)"
+      d="m12.049 3.5296c0.305 3.1263-2.019 5.6563-4.0772 7.7014-0.9349 0.897-0.155 0.148-0.6437 0.594-0.1022-0.479-0.2986-1.731-0.2802-2.11 0.1304-2.6939 2.3198-6.5875 4.2381-8.0236 0.309 0.5767 0.563 0.6231 0.763 1.8382zm0.651 16.142c-1.232-0.906-2.85-1.144-4.3336-0.885-0.1913-1.255-0.3827-2.51-0.574-3.764 2.3506-2.329 4.9066-5.0322 5.0406-8.5394 0.059-2.232-0.276-4.6714-1.678-6.4836-1.7004 0.12823-2.8995 2.156-3.8019 3.4165-1.4889 2.6705-1.1414 5.9169-0.57 8.7965-0.8094 0.952-1.9296 1.743-2.7274 2.734-2.3561 2.308-4.4085 5.43-4.0046 8.878 0.18332 3.334 2.5894 6.434 5.8702 7.227 1.2457 0.315 2.5639 0.346 3.8241 0.099 0.2199 2.25 1.0266 4.629 0.0925 6.813-0.7007 1.598-2.7875 3.004-4.3325 2.192-0.5994-0.316-0.1137-0.051-0.478-0.252 1.0698-0.257 1.9996-1.036 2.26-1.565 0.8378-1.464-0.3998-3.639-2.1554-3.358-2.262 0.046-3.1904 3.14-1.7356 4.685 1.3468 1.52 3.833 1.312 5.4301 0.318 1.8125-1.18 2.0395-3.544 1.8325-5.562-0.07-0.678-0.403-2.67-0.444-3.387 0.697-0.249 0.209-0.059 1.193-0.449 2.66-1.053 4.357-4.259 3.594-7.122-0.318-1.469-1.044-2.914-2.302-3.792zm0.561 5.757c0.214 1.991-1.053 4.321-3.079 4.96-0.136-0.795-0.172-1.011-0.2626-1.475-0.4822-2.46-0.744-4.987-1.116-7.481 1.6246-0.168 3.4576 0.543 4.0226 2.184 0.244 0.577 0.343 1.197 0.435 1.812zm-5.1486 5.196c-2.5441 0.141-4.9995-1.595-5.6343-4.081-0.749-2.153-0.5283-4.63 0.8207-6.504 1.1151-1.702 2.6065-3.105 4.0286-4.543 0.183 1.127 0.366 2.254 0.549 3.382-2.9906 0.782-5.0046 4.725-3.215 7.451 0.5324 0.764 1.9765 2.223 2.7655 1.634-1.102-0.683-2.0033-1.859-1.8095-3.227-0.0821-1.282 1.3699-2.911 2.6513-3.198 0.4384 2.869 0.9413 6.073 1.3797 8.943-0.5054 0.1-1.0211 0.143-1.536 0.143z"/>
+    <g id="dyn"></g>
+  </svg>
+</div>
+
+<div id="kb"></div>
+
+<script>
+const S = 12, HS = S / 2;
+const Y_E4 = 142;                       // dsn 30 = E4 = bottom staff line
+const yOf = d => Y_E4 - (d - 30) * HS;  // dsn -> y
+const PC   = [0, 2, 4, 5, 7, 9, 11];    // C D E F G A B
+const NAME = "CDEFGAB";
+const SHARP_ORDER = "FCGDAEB", FLAT_ORDER = "BEADGCF";
+const SHARP_POS = [38, 35, 39, 36, 33, 37, 34];   // dsn of F# C# G# D# A# E# B#
+const FLAT_POS  = [34, 37, 33, 36, 32, 35, 31];   // dsn of Bb Eb Ab Db Gb Cb Fb
+const NOTE_X = 175;
+
+// Notated ranges. Sounding range is B♭ clarinet's D3..B♭6 in both cases; `tr` is how far
+// the notation sits above the sound, so the keyboard (= concert pitch) answer is m - tr.
+const RANGE = {
+  Bb: { dmin: 23, dmax: 49, mmin: 52, mmax: 96, tr: 2 },  // written E3..C7
+  C:  { dmin: 22, dmax: 48, mmin: 50, mmax: 94, tr: 0 }   // concert D3..Bb6
+};
+
+function accOf(letterIdx, ks) {
+  const L = NAME[letterIdx];
+  if (ks > 0) return SHARP_ORDER.slice(0, ks).includes(L) ? 1 : 0;
+  if (ks < 0) return FLAT_ORDER.slice(0, -ks).includes(L) ? -1 : 0;
+  return 0;
+}
+const midiOf = (d, ks) => 12 * (Math.floor(d / 7) + 1) + PC[d % 7] + accOf(d % 7, ks);
+
+let inst = "Bb", keyMode = "0", ks = 0, cur = null, lastD = -1, locked = false;
+
+/* ---------- staff lines ---------- */
+document.getElementById("lines").innerHTML =
+  [30, 32, 34, 36, 38].map(d => `<path d="M 8 ${yOf(d)} H 252"/>`).join("");
+
+/* ---------- glyphs ---------- */
+const sharp = (x, d) => `<g transform="translate(${x},${yOf(d)}) scale(${S})">
+  <path d="M -0.2 -1.0 L -0.2 1.15" stroke-width="0.085"/>
+  <path d="M 0.2 -1.15 L 0.2 1.0" stroke-width="0.085"/>
+  <path d="M -0.48 0.36 L 0.48 0.18" stroke-width="0.2" stroke-linecap="butt"/>
+  <path d="M -0.48 -0.18 L 0.48 -0.36" stroke-width="0.2" stroke-linecap="butt"/></g>`;
+
+const flat = (x, d) => `<g transform="translate(${x},${yOf(d)}) scale(${S})">
+  <path d="M -0.26 -1.7 L -0.26 0.45" stroke-width="0.085"/>
+  <path d="M -0.26 0.45 C 0.12 0.12, 0.46 -0.05, 0.46 -0.28 C 0.46 -0.52, 0.08 -0.5, -0.26 -0.1"
+        stroke-width="0.15"/></g>`;
+
+function keySig() {
+  if (ks === 0) return "";
+  const n = Math.abs(ks), sh = ks > 0;
+  const pos = sh ? SHARP_POS : FLAT_POS, step = sh ? 11 : 10;
+  let out = "";
+  for (let i = 0; i < n; i++) out += (sh ? sharp : flat)(58 + i * step, pos[i]);
+  return out;
+}
+
+function noteGlyph(d, color) {
+  const y = yOf(d);
+  let out = "";
+  for (let l = 40; l <= d; l += 2) out += `<path d="M ${NOTE_X - 11} ${yOf(l)} H ${NOTE_X + 11}" stroke-width="1.1"/>`;
+  for (let l = 28; l >= d; l -= 2) out += `<path d="M ${NOTE_X - 11} ${yOf(l)} H ${NOTE_X + 11}" stroke-width="1.1"/>`;
+  const up = d < 34;
+  out += `<path d="M ${NOTE_X + (up ? 6.9 : -6.9)} ${y} V ${y + (up ? -42 : 42)}" stroke-width="1.4" stroke="${color}"/>`;
+  out += `<ellipse cx="${NOTE_X}" cy="${y}" rx="7.4" ry="5.2" fill="${color}" stroke="none"
+           transform="rotate(-20 ${NOTE_X} ${y})"/>`;
+  return out;
+}
+
+function render(color) {
+  document.getElementById("dyn").innerHTML = keySig() + noteGlyph(cur.d, color || "#141414");
+}
+
+function next() {
+  if (keyMode === "?") ks = Math.floor(Math.random() * 15) - 7;
+  const r = RANGE[inst];
+  let d, m, guard = 0;
+  do {
+    d = r.dmin + Math.floor(Math.random() * (r.dmax - r.dmin + 1));
+    m = midiOf(d, ks);
+  } while ((m < r.mmin || m > r.mmax || d === lastD) && ++guard < 200);
+  lastD = d;
+  cur = { d, m, pc: (((m - r.tr) % 12) + 12) % 12 };
+  locked = false;
+  render();
+}
+
+/* ---------- audio ---------- */
+let ac;
+function beep(midi) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type = "triangle";
+    o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.25, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+    o.connect(g).connect(ac.destination);
+    o.start(t); o.stop(t + 0.75);
+  } catch (e) {}
+}
+
+/* ---------- keyboard ---------- */
+const kb = document.getElementById("kb");
+const WHITE = [0, 2, 4, 5, 7, 9, 11];
+const BLACK = [[1, 0], [3, 1], [6, 3], [8, 4], [10, 5]];  // [pc, index of white key to its left]
+const W = 100 / 7, BW = W * 0.62;
+const keyEl = {};
+WHITE.forEach((pc, i) => {
+  const e = document.createElement("div");
+  e.className = "w";
+  e.style.left = i * W + "%";
+  e.style.width = W + "%";
+  kb.appendChild(e); keyEl[pc] = e;
+});
+BLACK.forEach(([pc, i]) => {
+  const e = document.createElement("div");
+  e.className = "b";
+  e.style.left = (i + 1) * W - BW / 2 + "%";
+  e.style.width = BW + "%";
+  kb.appendChild(e); keyEl[pc] = e;
+});
+
+function press(pc) {
+  if (locked || !cur) return;
+  beep(60 + pc);
+  const e = keyEl[pc], hit = pc === cur.pc;
+  e.classList.add(hit ? "ok" : "ng");
+  setTimeout(() => e.classList.remove("ok", "ng"), 160);
+  if (hit) {
+    locked = true;
+    render("#2f8f52");
+    setTimeout(next, 280);
+  }
+}
+
+kb.addEventListener("pointerdown", e => {
+  const pc = Object.keys(keyEl).find(k => keyEl[k] === e.target);
+  if (pc !== undefined) press(+pc);
+});
+
+const KEYMAP = { KeyA: 0, KeyW: 1, KeyS: 2, KeyE: 3, KeyD: 4, KeyF: 5, KeyT: 6, KeyG: 7, KeyY: 8, KeyH: 9, KeyU: 10, KeyJ: 11 };
+addEventListener("keydown", e => { if (!e.repeat && e.code in KEYMAP) press(KEYMAP[e.code]); });
+
+/* ---------- controls ---------- */
+const sel = document.getElementById("key");
+for (let k = -7; k <= 7; k++) {
+  const o = document.createElement("option");
+  o.value = k;
+  o.textContent = k < 0 ? "♭" + -k : k > 0 ? "♯" + k : "♮";
+  sel.appendChild(o);
+}
+sel.appendChild(Object.assign(document.createElement("option"), { value: "?", textContent: "?" }));
+sel.value = "0";
+sel.onchange = () => { keyMode = sel.value; if (keyMode !== "?") ks = +keyMode; next(); };
+
+document.querySelectorAll("#inst button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#inst button").forEach(x => x.classList.remove("on"));
+  b.classList.add("on");
+  inst = b.dataset.i;
+  next();
+});
+
+next();
+</script>
